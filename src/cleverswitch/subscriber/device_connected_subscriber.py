@@ -34,6 +34,15 @@ class DeviceConnectionSubscriber(Subscriber):
         ):
             return
 
+        # A receiver can list one device in two slots: only the slot in use can report it gone.
+        if (
+            logi_device is not None
+            and not event.link_established
+            and (logi_device.slot, logi_device.pid) != (event.slot, event.pid)
+        ):
+            log.debug(f"Ignoring disconnect of wpid=0x{event.wpid:04X} from unused slot={event.slot}")
+            return
+
         cached_device = self._cache.find_by_wpid(event.wpid)
 
         if logi_device:

@@ -37,9 +37,11 @@ class EventHookSubscriber(Subscriber):
             self._on_info_progress(event)
 
     def _on_device_connected(self, event: DeviceConnectedEvent) -> None:
-        # wpid uniquely identifies a device across receivers — no pid check needed
+        # wpid finds the device across receivers; slot and pid say which of its pairings is reporting
         device = self._device_registry.get_by_wpid(event.wpid) or self._cache.find_by_wpid(event.wpid)
         if device is None:
+            return
+        if not event.link_established and (device.slot, device.pid) != (event.slot, event.pid):
             return
         self._fire_on_change(device, event.link_established)
 
