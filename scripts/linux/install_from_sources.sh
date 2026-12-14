@@ -71,8 +71,8 @@ if [ -f "$RULES_DST" ] && cmp -s "$RULES_SRC" "$RULES_DST"; then
     ok "udev rules already installed."
 else
     if [ -f "$RULES_DST" ]; then
-        info "The installed udev rules differ from this version's (which also let edge switch read Logitech"
-        info "keyboards in /dev/input). Replacing them drops any change you made to $RULES_DST."
+        info "The installed udev rules differ from this version's. Replacing them drops any change"
+        info "you made to $RULES_DST."
         prompt="Replace udev rules? (requires sudo)"
     else
         info "udev rules are required for non-root HID access."

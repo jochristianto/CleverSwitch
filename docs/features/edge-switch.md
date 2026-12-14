@@ -35,26 +35,26 @@ edge_switch:
 
 ## `/dev/input` access
 
-Edge switch on Hyprland and KDE reads the keyboard and mouse through libinput, so CleverSwitch needs read access to Logitech `event*` nodes. The installer's udev rule [`rules.d/42-cleverswitch.rules`](https://github.com/MikalaiBarysevich/CleverSwitch/blob/main/rules.d/42-cleverswitch.rules) grants that to the logged-in user; restart CleverSwitch after installing it. Without Logitech devices, join the `input` group instead (`sudo usermod -aG input $USER`, then log in again).
+Edge switch on Hyprland and KDE reads the keyboard and mouse through libinput, so CleverSwitch needs read access to Logitech `event*` nodes. This is off by default. The installer's udev rule [`rules.d/42-cleverswitch.rules`](https://github.com/MikalaiBarysevich/CleverSwitch/blob/main/rules.d/42-cleverswitch.rules) can grant that to the logged-in user, as described under **Turning it on**. Without Logitech devices, join the `input` group instead (`sudo usermod -aG input $USER`, then log in again).
 
 The trade-off: programs you run can then read keystrokes from those Logitech devices, which Wayland otherwise prevents. This rule is how CleverSwitch already reaches HID++ over hidraw, so the capability exists either way; part 2 only widens it to `/dev/input`.
 
 A remapper that grabs your keyboard or mouse exclusively (OpenLogi, input-remapper, keyd, kanata...) leaves the real device silent and re-sends its input through a virtual device, so CleverSwitch must be able to read that virtual device. The rule covers virtual devices that carry Logitech's vendor id, which is what OpenLogi creates; for other remappers use the `input` group.
 
-**Turning it off.** The rule has two parts: HID++ access, which CleverSwitch always needs, and the `/dev/input` part above, which only edge switch on Hyprland and KDE uses. Comment out this line to keep only HID++ access:
+**Turning it on.** The rule has two parts: HID++ access, which CleverSwitch always needs, and the `/dev/input` part above, which only edge switch on Hyprland and KDE uses. The second part is commented out with a `#off ` prefix. Remove the prefix to add it:
 
 ```
-SUBSYSTEM == "input", KERNEL == "event*", GOTO="cleverswitch_input"
+sudo sed -i 's/^#off //' /etc/udev/rules.d/42-cleverswitch.rules
 ```
 
-Installed from the AUR the rule is in `/usr/lib/udev/rules.d/` and is replaced on upgrades, so edit a copy in `/etc/udev/rules.d/` (same file name), which takes precedence. Binary and source installs have it in `/etc/udev/rules.d/` already. Then reload and replug the receiver:
+Installed from the AUR the rule is in `/usr/lib/udev/rules.d/` and is replaced on upgrades, so edit a copy in `/etc/udev/rules.d/` (same file name), which takes precedence. Binary and source installs have it in `/etc/udev/rules.d/` already. Then reload, replug the receiver and restart CleverSwitch:
 
 ```
 sudo udevadm control --reload-rules
 sudo udevadm trigger
 ```
 
-To turn it back on, delete the `/etc` copy (AUR) or undo the comment (binary/source) and reload again.
+To turn it back off, reinstall the packaged rule (or delete the edited `/etc` copy on AUR) and reload.
 
 ## Enabling edge switch on KDE / GNOME
 

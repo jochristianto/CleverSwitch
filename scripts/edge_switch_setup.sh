@@ -228,10 +228,10 @@ _es_supported_note() {
         _es_info "X11 session: the X server reports the cursor, so no extra permission is needed."
     elif _es_is_hyprland; then
         _es_info "Hyprland: edge switch reads the keyboard through libinput, which needs part 2 of"
-        _es_info "rules.d/42-cleverswitch.rules (installed above) or membership of the 'input' group."
+        _es_info "rules.d/42-cleverswitch.rules (off by default, see docs/features/edge-switch.md) or membership of the 'input' group."
     elif _es_is_kde; then
         _es_info "KDE Plasma: edge switch loads a small KWin script while it runs and reads the keyboard"
-        _es_info "through libinput, which needs part 2 of rules.d/42-cleverswitch.rules (installed above)."
+        _es_info "through libinput, which needs part 2 of rules.d/42-cleverswitch.rules (off by default, see docs/features/edge-switch.md)."
     elif _es_is_gnome; then
         _es_info "GNOME: edge switch needs the bundled GNOME Shell extension; see below."
     fi
