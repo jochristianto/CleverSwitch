@@ -2,12 +2,13 @@
 #
 # 1. Grants the logged-in user raw access to Logitech receiver and device hidraw nodes without requiring
 #    root privileges. CleverSwitch needs this to talk HID++.
-# 2. Lets the logged-in user read Logitech keyboards and mice from /dev/input, so edge switch on Hyprland
+# 2. Off by default. Lets the logged-in user read Logitech keyboards and mice from /dev/input, so edge
+#    switch on Hyprland
 #    and KDE Plasma can see the held modifier, which CleverSwitch reads directly through libinput.
 #
 # Security trade-off of part 2: any program run by the seated user can read keystrokes from these devices,
 # which bypasses the input isolation Wayland otherwise provides. If you do not use edge switch on Hyprland or
-# KDE Plasma, turn part 2 off by commenting out the line that starts with SUBSYSTEM == "input" below.
+# KDE Plasma, leave it off. To turn it on, remove the "#off " prefix from the lines below.
 #
 # Install:
 #   sudo cp 42-cleverswitch.rules /etc/udev/rules.d/
@@ -17,8 +18,8 @@
 
 ACTION == "remove", GOTO="cleverswitch_end"
 SUBSYSTEM == "hidraw", GOTO="cleverswitch_hidraw"
-# Part 2 switch: comment out the next line to stop granting /dev/input access.
-SUBSYSTEM == "input", KERNEL == "event*", GOTO="cleverswitch_input"
+# Part 2 switch: remove every "#off " prefix to grant /dev/input access.
+#off SUBSYSTEM == "input", KERNEL == "event*", GOTO="cleverswitch_input"
 GOTO="cleverswitch_end"
 
 # ── Part 1: HID++ over hidraw ─────────────────────────────────────────
@@ -35,19 +36,19 @@ GOTO="cleverswitch_end"
 
 # ── Part 2: keyboards and mice in /dev/input, for edge switch ─────────
 
-LABEL="cleverswitch_input"
+#off LABEL="cleverswitch_input"
 
 # USB-connected Logitech receivers and devices
-ATTRS{idVendor}=="046d", GOTO="cleverswitch_apply"
+#off ATTRS{idVendor}=="046d", GOTO="cleverswitch_apply"
 
 # Bluetooth-connected Logitech devices (bus 0005 = BT, vendor 046D)
-KERNELS=="0005:046D:*", GOTO="cleverswitch_apply"
+#off KERNELS=="0005:046D:*", GOTO="cleverswitch_apply"
 
 # Virtual devices carrying a Logitech vendor id. Remappers such as OpenLogi grab the real device
 # exclusively and re-send its input through one of these, so the real device goes silent.
-ATTRS{id/vendor}=="046d", GOTO="cleverswitch_apply"
+#off ATTRS{id/vendor}=="046d", GOTO="cleverswitch_apply"
 
-GOTO="cleverswitch_end"
+#off GOTO="cleverswitch_end"
 
 LABEL="cleverswitch_apply"
 

@@ -136,6 +136,18 @@ def test_connect_fires_after_startup_disconnect_of_never_connected_device(mock_h
 
 
 @patch("cleverswitch.subscriber.event_hook_subscriber.hooks")
+def test_link_down_from_another_pairing_fires_no_disconnect(mock_hooks):
+    registry = LogiDeviceRegistry()
+    registry.register(WPID, _make_device())
+
+    sub = EventHookSubscriber(_hooks_cfg(), registry, _make_topics(), _empty_cache())
+    sub.notify(DeviceConnectedEvent(slot=1, pid=PID, link_established=True, wpid=WPID))
+    sub.notify(DeviceConnectedEvent(slot=3, pid=PID, link_established=False, wpid=WPID))
+
+    mock_hooks.fire_disconnect.assert_not_called()
+
+
+@patch("cleverswitch.subscriber.event_hook_subscriber.hooks")
 def test_disconnect_skipped_for_unknown_device(mock_hooks):
     sub = EventHookSubscriber(_hooks_cfg(), LogiDeviceRegistry(), _make_topics(), _empty_cache())
     sub.notify(DeviceConnectedEvent(slot=1, pid=PID, link_established=False, wpid=WPID))

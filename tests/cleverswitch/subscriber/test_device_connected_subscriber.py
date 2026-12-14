@@ -5,6 +5,8 @@ from __future__ import annotations
 import logging
 from unittest.mock import MagicMock
 
+import pytest
+
 from cleverswitch.model.logi_device import ROLE_KEYBOARD, ROLE_MOUSE
 from src.cleverswitch.event.device_connected_event import DeviceConnectedEvent
 from src.cleverswitch.event.device_info_request_event import DeviceInfoRequestEvent
@@ -518,3 +520,20 @@ def test_disconnect_does_not_change_slot():
     sub.notify(DeviceConnectedEvent(slot=4, pid=PID, link_established=False, wpid=WPID, device_type=1))
 
     assert device.slot == 1
+
+
+# ── Second pairing of the same device ────────────────────────────────────────
+
+
+@pytest.mark.parametrize(("slot", "pid"), [(3, PID), (1, PID + 1)])
+def test_link_down_from_another_pairing_leaves_device_connected(slot, pid):
+    """A receiver can list one device in two slots; only the slot in use may disconnect it."""
+    registry = LogiDeviceRegistry()
+    device = _make_device()
+    registry.register(WPID, device)
+    sub = DeviceConnectionSubscriber(registry, _make_topics(), _make_cache())
+
+    sub.notify(DeviceConnectedEvent(slot=slot, pid=pid, link_established=False, wpid=WPID, device_type=1))
+
+    assert device.connected is True
+    assert (device.slot, device.pid) == (1, PID)

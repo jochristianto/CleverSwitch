@@ -552,3 +552,13 @@ def test_success_after_an_error_reply_is_reported_without_the_retry_delay(mocker
 
     assert time.monotonic() - started < 1
     assert topics.info_progress.publish.call_args.args[0].success is True
+
+
+def test_link_down_from_another_pairing_does_not_abort():
+    """The same device paired in a second receiver slot reports that slot as down."""
+    device = _make_device()
+    task = _ConcreteTask(device, _make_topics())
+
+    task.notify(DeviceConnectedEvent(slot=device.slot + 2, pid=device.pid, link_established=False, wpid=device.wpid))
+
+    assert not task._aborted.is_set()

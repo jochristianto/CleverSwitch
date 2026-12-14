@@ -117,7 +117,7 @@ This installs the `cleverswitch` command, the udev rule for non-root HID access,
 systemctl --user enable --now cleverswitch.service
 ```
 
-The packaged rule also grants the `/dev/input` access edge switch needs on Hyprland and KDE Plasma; what that exposes and how to turn it off is in [`/dev/input` access](features/edge-switch.md#devinput-access).
+The packaged rule can also grant the `/dev/input` access edge switch needs on Hyprland and KDE Plasma. It is off by default; what it exposes and how to turn it on is in [`/dev/input` access](features/edge-switch.md#devinput-access).
 
 ### Option 2: Pre-built binary (other distros)
 

@@ -140,6 +140,7 @@ class InfoTask(ABC, Subscriber, Thread):
         return (
             isinstance(event, DeviceConnectedEvent)
             and not event.link_established
+            and event.slot == self._device.slot
             and event.pid == self._device.pid
             and event.wpid == self._device.wpid
         )
